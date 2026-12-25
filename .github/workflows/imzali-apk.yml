@@ -26,16 +26,13 @@ jobs:
           path: app_mojo/libs
 
       - name: Get Mesa
-        uses: dawidd6/action-download-artifact@v6
-        continue-on-error: true
-        with:
-          github_token: ${{ secrets.MESA_ACTIONS || github.token }}
-          repo: MojoLauncher/mesa-unified2
-          workflow: android.yml
-          workflow_conclusion: success
-          branch: mojo/26.3
-          name: mesa-aar
-          path: app_mojo/libs
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/official.apk" https://github.com/MojoLauncher/MojoLauncher/releases/download/nightly/MojoLauncher-release.apk
+          unzip -q -o "$RUNNER_TEMP/official.apk" 'lib/*/libEGL_mesa.so' 'lib/*/libgallium_dri.so' 'lib/*/libdrm.so' 'lib/*/libvulkan_freedreno.so' 'lib/*/libVkLayer_khronos_timeline_semaphore.so' -d "$RUNNER_TEMP/mesa" || true
+          mkdir -p app_mojo/src/main/jniLibs
+          cp -r "$RUNNER_TEMP/mesa/lib/." app_mojo/src/main/jniLibs/
+          test -f app_mojo/src/main/jniLibs/arm64-v8a/libEGL_mesa.so
+          test -f app_mojo/src/main/jniLibs/arm64-v8a/libgallium_dri.so
 
       - uses: actions/setup-java@v4
         with:
@@ -80,3 +77,4 @@ jobs:
         with:
           name: imzali-apk
           path: out/MojoLauncher-imzali.apk
+
