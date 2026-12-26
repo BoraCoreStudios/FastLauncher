@@ -54,13 +54,16 @@ jobs:
 
       - name: FastLauncher ozellestirmesi
         run: |
+          pip install -q pillow==11.0.0
           python3 - <<'PY'
           import re
           R='app_mojo/src/main/res/'
           def sub(f,a,b):
               s=open(f).read(); n,c=re.subn(a,b,s); assert c, f+' : '+a; open(f,'w').write(n)
           def put(f,s): open(f,'w').write(s)
-          sub(R+'values/strings.xml', r'(name="app_short_name">)[^<]*', r'\g<1>FastLauncher')
+          import glob
+          for f in glob.glob(R+'values*/strings.xml'):
+              t=open(f).read().replace('MJLauncher','FastLauncher'); put(f,t)
           vec='<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">\n%s</vector>\n'
           p=lambda c,d:'  <path android:fillColor="%s" android:pathData="%s"/>\n'%(c,d)
           put(R+'drawable/fl_foreground.xml', vec%(p('#FFB02E','M61,24 L37,59 H52 L46,84 L73,47 H57 Z')+p('#FFFFFF','M25,42 H41 L38,47 H25 Z M22,52 H35 L32,57 H22 Z M25,62 H33 L32,67 H25 Z')))
@@ -70,6 +73,22 @@ jobs:
           for k,v in dict(minebutton_color='#FFB02E',background_app='#0F131C',background_status_bar='#171D2A',background_bottom_bar='#161B27',background_overlay='#323B4F',minebutton_secondary='#232A3A').items():
               sub(R+'values/colors.xml', r'(name="%s">)[^<]*'%k, r'\g<1>'+v)
           sub('app_mojo/src/main/java/git/artdeell/mojo/prefs/LauncherPreferences.java', r'getBoolean\("alternate_surface", isDevicePowerful\)', 'getBoolean("alternate_surface", false)')
+          import colorsys
+          from PIL import Image
+          for n in ('unfocused','focused'):
+              f=R+'drawable/mine_button_%s.9.png'%n
+              im=Image.open(f).convert('RGBA'); px=im.load(); w,h=im.size
+              for x in range(1,w-1):
+                  for y in range(1,h-1):
+                      r,g,b,a=px[x,y]; hh,s,v=colorsys.rgb_to_hsv(r/255,g/255,b/255)
+                      if s>0.2:
+                          r,g,b=colorsys.hsv_to_rgb(30/360,0.95,min(1,v*1.2)); px[x,y]=(int(r*255),int(g*255),int(b*255),a)
+              im.save(f)
+          sub(R+'values/styles.xml', r'(<style name="MojoLauncher" parent="[^"]*">)', r'\1\n        <item name="colorAccent">@color/minebutton_color</item>\n        <item name="colorControlActivated">@color/minebutton_color</item>')
+          tr=R+'values-tr/strings.xml'
+          for name,val in (('mcl_button_open_directory','Oyun klasörünü aç'),('preference_use_angle_title','ANGLE kullan'),('preference_use_angle_description','Sistem sürücüsü yerine ANGLE kullanır. Bazı ekran kartlarında modlardaki grafik sorunlarını çözebilir.')):
+              t=re.sub(r'\s*<string name="%s">.*?</string>'%name,'',open(tr).read(),flags=re.S)
+              put(tr,t.replace('</resources>','    <string name="%s">%s</string>\n</resources>'%(name,val)))
           PY
 
       - name: Build
@@ -88,13 +107,12 @@ jobs:
             --ks-key-alias "$KEY_ALIAS" \
             --ks-pass env:KEYSTORE_PASSWORD \
             --key-pass env:KEYSTORE_PASSWORD \
-            --out out/MojoLauncher-imzali.apk \
+            --out out/FastLauncher.apk \
             app_mojo/build/outputs/apk/full/release/app_mojo-full-release-unsigned.apk
-          "$BT/apksigner" verify --print-certs out/MojoLauncher-imzali.apk
+          "$BT/apksigner" verify --print-certs out/FastLauncher.apk
           rm "$RUNNER_TEMP/key.jks"
 
       - uses: actions/upload-artifact@v4
         with:
           name: imzali-apk
-          path: out/MojoLauncher-imzali.apk
-
+          path: out/FastLauncher.apk
