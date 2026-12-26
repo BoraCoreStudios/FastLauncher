@@ -83,7 +83,7 @@ jobs:
                       r,g,b,a=px[x,y]; hh,s,v=colorsys.rgb_to_hsv(r/255,g/255,b/255)
                       if s>0.2:
                           r,g,b=colorsys.hsv_to_rgb(30/360,0.95,min(1,v*1.2)); px[x,y]=(int(r*255),int(g*255),int(b*255),a)
-              im.save(f)
+              im.save(f, lossless=True) if f.endswith('.webp') else im.save(f)
           sub(R+'values/styles.xml', r'(<style name="MojoLauncher" parent="[^"]*">)', r'\1\n        <item name="colorAccent">@color/minebutton_color</item>\n        <item name="colorControlActivated">@color/minebutton_color</item>')
           tr=R+'values-tr/strings.xml'
           for name,val in (('mcl_button_open_directory','Oyun klasörünü aç'),('preference_use_angle_title','ANGLE kullan'),('preference_use_angle_description','Sistem sürücüsü yerine ANGLE kullanır. Bazı ekran kartlarında modlardaki grafik sorunlarını çözebilir.')):
@@ -107,6 +107,23 @@ jobs:
           for name,val in (('driver_default_name','Yerleşik sürücü'),('driver_config_title','Yüklü sürücüler'),('driver_config_pref_title','Vulkan sürücüsü'),('driver_config_pref_subtitle','Sürücü seç veya AdrenoTools paketi (.zip) ekle'),('driver_config_import','Ekle'),('driver_config_delete','Kaldır'),('driver_config_use','Kullan'),('driver_config_already_used','Kullanımda'),('driver_config_select','Seç'),('driver_config_import_failed','Seçilen sürücü eklenemedi!'),('driver_config_import_invalid','Geçersiz veya bozuk sürücü paketi, başka bir tane deneyin'),('driver_config_import_notify','Geçerli bir AdrenoTools sürücü paketi seçin'),('driver_config_corrupted','Geçersiz veya bozuk sürücü'),('driver_config_remove_failed','Sürücü paketi kaldırılamadı'),('driver_progress_validate','Sürücü paketi doğrulanıyor'),('driver_progress_install','Sürücü paketi yükleniyor')):
               t=re.sub(r'\s*<string name="%s">.*?</string>'%name,'',open(tr).read(),flags=re.S)
               put(tr,t.replace('</resources>','    <string name="%s">%s</string>\n</resources>'%(name,val)))
+          import colorsys, glob
+          from PIL import Image
+          for f in [R+'drawable/mineknob_on.webp']:
+              im=Image.open(f).convert('RGBA'); px=im.load()
+              for x in range(im.width):
+                  for y in range(im.height):
+                      r,g,b,a=px[x,y]; hh,s,v=colorsys.rgb_to_hsv(r/255,g/255,b/255)
+                      if s>0.2 and 0.4<hh<0.62:
+                          r,g,b=colorsys.hsv_to_rgb(30/360,0.95,min(1,v*1.2)); px[x,y]=(int(r*255),int(g*255),int(b*255),a)
+              im.save(f, lossless=True) if f.endswith('.webp') else im.save(f)
+          for d in ('layout','layout-land'):
+              sub(R+d+'/fragment_launcher.xml', r'(android:id="@\+id/fl_header" android:layout_width=)"match_parent"', r'\1"wrap_content" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"')
+          warn=dict(values='An incompatible driver can crash the game. If it does, switch back to the built-in driver and turn off \\\'Use system Vulkan driver\\\'. Custom drivers are for Adreno GPUs only.')
+          warn['values-tr']='Uyumsuz sürücü oyunu çökertebilir. Sorun olursa Yerleşik sürücüye dönün ve Sistem Vulkan sürücüsünü kullan seçeneğini kapatın. Özel sürücüler yalnızca Adreno ekran kartları içindir.'
+          for d,w in warn.items(): sub(R+d+'/strings.xml', r'</resources>', lambda m,w=w:'    <string name="fl_driver_warning">%s</string>\n</resources>'%w)
+          sub('app_mojo/src/main/java/git/artdeell/mojo/prefs/screens/LauncherPreferenceVideoFragment.java', r'preference\.setVisible\(true\);', 'preference.setSummary(preference.getSummary() + "\\\\n" + getString(R.string.fl_driver_warning));\n        preference.setVisible(true);')
+          sub('app_mojo/build.gradle', r'git\.artdeell\.mjlaunch', 'com.boracorestudios.fastlauncher')
           PY
 
       - name: Build
