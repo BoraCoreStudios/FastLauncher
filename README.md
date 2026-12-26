@@ -14,7 +14,7 @@ Android için Minecraft: Java Edition başlatıcısı. **Beta** sürümdür.
 ## Kurmadan önce
 
 - Dünyalarını yedekle.
-- Minecraft: Java Edition oynamak için oyunun yasal bir kopyasına sahip olmalısın.
+  
 - Uyumsuz bir sürücü oyunu çökertebilir. Sorun olursa yerleşik sürücüye dön ve "Sistem Vulkan sürücüsünü kullan" seçeneğini kapat.
 
 ## Sorun bildirme
