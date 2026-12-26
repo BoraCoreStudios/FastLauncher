@@ -52,6 +52,26 @@ jobs:
           grep -q 'resizeableActivity="false"' $M
           grep -q 'SCREEN_ORIENTATION_SENSOR_LANDSCAPE' $G
 
+      - name: FastLauncher ozellestirmesi
+        run: |
+          python3 - <<'PY'
+          import re
+          R='app_mojo/src/main/res/'
+          def sub(f,a,b):
+              s=open(f).read(); n,c=re.subn(a,b,s); assert c, f+' : '+a; open(f,'w').write(n)
+          def put(f,s): open(f,'w').write(s)
+          sub(R+'values/strings.xml', r'(name="app_short_name">)[^<]*', r'\g<1>FastLauncher')
+          vec='<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">\n%s</vector>\n'
+          p=lambda c,d:'  <path android:fillColor="%s" android:pathData="%s"/>\n'%(c,d)
+          put(R+'drawable/fl_foreground.xml', vec%(p('#FFB02E','M61,24 L37,59 H52 L46,84 L73,47 H57 Z')+p('#FFFFFF','M25,42 H41 L38,47 H25 Z M22,52 H35 L32,57 H22 Z M25,62 H33 L32,67 H25 Z')))
+          for n in ('ic_launcher','ic_launcher_round'):
+              put(R+'mipmap-anydpi-v26/%s.xml'%n,'<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n  <background android:drawable="@color/fl_background"/>\n  <foreground android:drawable="@drawable/fl_foreground"/>\n</adaptive-icon>\n')
+          put(R+'values/fl_colors.xml','<resources>\n  <color name="fl_background">#111827</color>\n</resources>\n')
+          for k,v in dict(minebutton_color='#FFB02E',background_app='#0F131C',background_status_bar='#171D2A',background_bottom_bar='#161B27',background_overlay='#323B4F',minebutton_secondary='#232A3A').items():
+              sub(R+'values/colors.xml', r'(name="%s">)[^<]*'%k, r'\g<1>'+v)
+          sub('app_mojo/src/main/java/git/artdeell/mojo/prefs/LauncherPreferences.java', r'getBoolean\("alternate_surface", isDevicePowerful\)', 'getBoolean("alternate_surface", false)')
+          PY
+
       - name: Build
         run: gradle :app_mojo:assembleFullRelease
 
