@@ -2,7 +2,7 @@
 
 Android için Minecraft: Java Edition başlatıcısı. **Beta** sürümdür.
 
-[**APK indir**](https://github.com/BoraCoreStudios/FastLauncher/releases)
+[**APK indir**](https://github.com/BoraCoreStudios/FastLauncher/releases) · [Modrinth](https://modrinth.com/user/BoraCoreStudios) · [CurseForge](https://www.curseforge.com/members/boracorestudios/projects) · [Gizlilik politikası](PRIVACY_POLICY.md)
 
 ## Özellikler
 
@@ -14,16 +14,15 @@ Android için Minecraft: Java Edition başlatıcısı. **Beta** sürümdür.
 ## Kurmadan önce
 
 - Dünyalarını yedekle.
-  
 - Uyumsuz bir sürücü oyunu çökertebilir. Sorun olursa yerleşik sürücüye dön ve "Sistem Vulkan sürücüsünü kullan" seçeneğini kapat.
 
 ## Sorun bildirme
 
-Ne yaptığını, cihazını ve Minecraft sürümünü yaz; mümkünse `latestlog.txt` dosyasını ekle.
+[Issues](https://github.com/BoraCoreStudios/FastLauncher/issues) sayfasında ne yaptığını, cihazını ve Minecraft sürümünü yaz; mümkünse `latestlog.txt` dosyasını ekle. Günlükte kişisel bilgi olmadığını kontrol et.
 
 ## Derleme
 
-APK, [`.github/workflows/imzali-apk.yml`](.github/workflows/imzali-apk.yml) ile GitHub Actions üzerinde derlenir. FastLauncher'a özel değişiklikler derleme sırasında bu dosyadan uygulanır. Mesa kütüphaneleri resmi MojoLauncher APK'sından alınır.
+Her push'ta [`imzali-apk.yml`](.github/workflows/imzali-apk.yml) GitHub Actions üzerinde imzalı APK derler. APK, ilgili çalışmanın **imzali-apk** çıktısından indirilir. FastLauncher'a özel değişikliklerin çoğu derleme sırasında bu dosyadan uygulanır. Mesa kütüphaneleri resmi MojoLauncher APK'sından alınır.
 
 ## Lisans ve teşekkür
 
